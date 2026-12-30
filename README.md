@@ -32,7 +32,7 @@ gemini-web-bridge/
 
 ---
 
-## 安装指南（任意新电脑通用）
+## 安装指南
 
 ### 前置条件
 1. 已安装 **Antigravity**
