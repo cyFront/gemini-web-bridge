@@ -1,110 +1,58 @@
-# Gemini Web Pro Bridge (Antigravity Plugin)
+﻿# Gemini Web Pro Bridge (Antigravity Plugin)
 
-零依赖、跨平台（Windows / macOS / Linux）、无本机路径硬编码的 Antigravity 插件包。将你本地 Chrome 浏览器中已登录的 **Gemini 网页端（`https://gemini.google.com/`）** 以原生 MCP 工具方式接入反重力（Antigravity），实现“反重力规划/写代码/验收 + 网页端 Gemini Pro 辅助设计/出方案”的协作模式。
+零依赖、跨平台（Windows / macOS / Linux）、无本机路径硬编码的 Antigravity 插件包。将本地 Chrome 中已登录的 **Gemini 网页端（`https://gemini.google.com/`）** 以原生 MCP 方式接入反重力（Antigravity），实现“反重力统筹规划与落地执行 + 网页端 Gemini 辅助思考与出方案”的协作模式。
 
 ---
 
 ## 核心特性
 
-- **随反重力自动启停**：以标准 Stdio MCP Server 运行，打开反重力自动启动本地桥接（`127.0.0.1:18923`），关闭反重力自动退出释放端口，无需手动开关脚本。
-- **零外部依赖、全相对路径**：仅依赖 Node.js 内置模块，无 `npm install` 步骤，换电脑可直接克隆即用。
-- **单站点隔离**：内置 Chrome Manifest V3 扩展仅作用于 `https://gemini.google.com/*`，不影响任何其他网页。
-- **低频安全护栏**：内置严格单任务串行队列、12 秒最小发送冷却间隔、遇人机验证或未登录状态立即停止，并在页面右下角提供一键暂停/恢复状态胶囊。
-- **本地结果落盘**：每次回复自动保存为本地 Markdown（`results/<taskId>.md`）及元数据 JSON，方便反重力直接读取与复用。
-
----
-
-## 目录结构
-
-```text
-gemini-web-bridge/
-├── plugin.json                     # Antigravity 插件清单
-├── mcp_config.json                 # 相对路径 MCP 配置（node server/mcp-server.mjs）
-├── skills/gemini-web-bridge/
-│   └── SKILL.md                    # 反重力自动识别并触发的技能指令
-├── server/
-│   └── mcp-server.mjs              # 零依赖 Node.js Stdio MCP + 本地 HTTP 桥接服务
-└── extension/                      # Chrome MV3 单站点扩展
-    ├── manifest.json
-    ├── background.js
-    └── content.js
-```
+- **随反重力自动启停**：以标准 Stdio MCP Server 运行，打开反重力自动启动本地桥接（`127.0.0.1:18923`），关闭自动退出释放端口。
+- **零外部依赖、全相对路径**：仅使用 Node.js 内置模块，无需 `npm install`，克隆即用。
+- **单站点隔离**：配套 Chrome Manifest V3 扩展仅作用于 `https://gemini.google.com/*`，不影响其他网页。
+- **低频安全护栏**：内置单任务串行队列、12 秒冷却间隔、遇人机验证或未登录状态立即停止，页面右下角可一键暂停/恢复。
+- **本地结果落盘**：每次回复自动保存为本地 Markdown（`results/<taskId>.md`）与 JSON，便于反重力直接读取。
 
 ---
 
 ## 安装指南
 
-### 前置条件
-1. 已安装 **Antigravity**
-2. 已安装 **Node.js 18+**（确保 `node` 命令在系统 `PATH` 中可用）
-3. 已安装 **Git** 与 **Chrome 浏览器**（并在 Chrome 中登录 `https://gemini.google.com/`）
+前提：已安装 **Antigravity**、**Node.js 18+**、**Git** 与 **Chrome 浏览器**。
 
-### 第一步：安装插件到反重力全局插件目录
+### 第 1 步：把仓库地址发给反重力自动安装
+在反重力对话里直接发送：
+> 帮我把 https://github.com/cyFront/gemini-web-bridge 安装到反重力全局插件目录
 
-**方式 A：直接让反重力帮你装（最省事）**
-在新电脑的反重力对话里直接发送：
-> 帮我把仓库 https://github.com/cyFront/gemini-web-bridge 克隆到反重力全局插件目录 `~/.gemini/config/plugins/gemini-web-bridge`
+*(如需手动安装，执行 `git clone https://github.com/cyFront/gemini-web-bridge.git` 到 `~/.gemini/config/plugins/gemini-web-bridge`，Windows 为 `%USERPROFILE%\.gemini\config\plugins\gemini-web-bridge`。)*
 
-**方式 B：手动一条命令安装**
-- **Windows (PowerShell)**：
-  ```powershell
-  git clone https://github.com/cyFront/gemini-web-bridge.git "$env:USERPROFILE\.gemini\config\plugins\gemini-web-bridge"
-  ```
-- **macOS / Linux**：
-  ```bash
-  git clone https://github.com/cyFront/gemini-web-bridge.git ~/.gemini/config/plugins/gemini-web-bridge
-  ```
-
-> 如为私有仓库，请先在终端完成 GitHub 登录（如 `gh auth login` 或配置 SSH / Git Credential Manager），再执行 `git clone`。
-
-### 第二步：在 Chrome 中加载配套扩展
-1. 在 Chrome 地址栏打开 `chrome://extensions/`
-2. 打开右上角的 **开发者模式**
-3. 点击左上角 **加载未打包的扩展程序**（部分版本叫“加载已解压的扩展程序”）
-4. 选择第一步安装目录里的 `extension` 文件夹：
-   - Windows：`%USERPROFILE%\.gemini\config\plugins\gemini-web-bridge\extension`
-   - macOS / Linux：`~/.gemini/config/plugins/gemini-web-bridge/extension`
-
-### 第三步：重启反重力并确认连通
-1. 重启一次 Antigravity（让插件清单和 MCP 服务完成首次挂载）
-2. 在 Chrome 中打开或刷新 `https://gemini.google.com/`
-3. 看到页面右下角出现绿色状态胶囊 **`Gemini Bridge · 在线`**，即表示安装成功！
+### 第 2 步：在 Chrome 加载一次扩展（唯一手动步骤）
+1. 打开 `chrome://extensions/` → 开启右上角 **开发者模式**
+2. 点击 **加载未打包的扩展程序** → 选择插件目录下的 `extension` 文件夹
+3. 刷新或重启一次反重力，在 Chrome 打开/刷新 `https://gemini.google.com/`，看到右下角绿色 **`Gemini Bridge · 在线`** 即完成！
 
 ---
 
 ## 怎么使用
 
-安装完成后，**无需启动任何额外脚本**，只要 Chrome 中开着一个已登录的 `gemini.google.com` 标签页即可。
+安装后无需运行任何脚本，保持 Chrome 打开已登录的 `gemini.google.com` 标签页即可。
 
-### 1. 在反重力中直接自然语言触发
-在任意项目的对话里，直接用自然语言告诉反重力把某项任务交给网页端 Gemini，例如：
-- **前端设计与样式方案**：
-  > “用网页端 Gemini 帮我设计一个极简深色数据看板的配色、字体层级和布局方案，然后你根据方案帮我写代码。”
-- **前后端架构与复杂问题讨论**：
-  > “省额度模式，先把这个接口设计和表结构方案交给网页端 Gemini 分析优化，拿到结果后你来验收并落地。”
-- **开启全新对话避免上下文串台**：
-  > “用网页端 Gemini 新开一个对话，帮我梳理这个模块的重构思路。”
-- **检查连接状态**：
-  > “检查一下网页端 Gemini 桥接在线状态。”
+### 1. 自然语言直接调用
+在反重力任意对话中直接吩咐即可，例如：
+- **方案设计与深度分析**：
+  > “用网页端 Gemini 帮我梳理这个需求的实现方案和边界情况，拿到结果后你来验收并落地。”
+- **省额度协作模式**：
+  > “省额度模式，把这段报错日志/长文档交给网页端 Gemini 分析原因，你根据结论直接帮我修改代码。”
+- **开启新对话**：
+  > “用网页端 Gemini 新开一个对话，帮我对比这两种技术架构的优缺点。”
+- **检查在线状态**：
+  > “检查一下网页端 Gemini 桥接状态。”
 
-### 2. 内置 MCP 工具说明（供进阶/直接调用）
-插件会自动向反重力注册两个原生 MCP 工具：
-- `gemini_web_health`：查询本地桥接服务状态、`workerOnline`（Chrome 标签页是否在线）、冷却剩余时间。
-- `gemini_web_ask`：向 Chrome 网页端派发单条任务并等待回复落盘，支持参数：
-  - `prompt`（必填）：发送给 Gemini 的提示词
-  - `newChat`（可选，`boolean`）：是否在发送前点击新对话
-  - `outFile`（可选，`string`）：指定额外保存 Markdown 结果的绝对路径
-  - `timeoutSec`（可选，`number`）：超时时间，默认 `300` 秒
+### 2. 内置 MCP 工具
+插件自动注册两个原生工具：
+- `gemini_web_health`：检查桥接服务与 Chrome 标签页是否在线（`workerOnline`）及冷却状态。
+- `gemini_web_ask`：派发单条任务并落盘返回，支持 `prompt`（必填）、`newChat`（是否新开对话）、`outFile`（额外保存路径）、`timeoutSec`（默认 300 秒）。
 
-### 3. 日常控制与注意事项
-- **一键暂停 / 恢复**：点击 `gemini.google.com` 页面右下角的 `Gemini Bridge · 在线` 胶囊即可随时暂停接单，再次点击恢复。
-- **保持低频正常节奏**：本桥接专为个人开发低频使用设计（已内置单任务串行 + 12 秒冷却），请勿用于并发或高频率批量请求。
-- **遇到验证/掉登录**：若页面出现人机验证或登录提示，扩展会自动停止任务并通知反重力，请在 Chrome 中手动处理后再继续。
-
----
-
-## 常见问题排查
-
-- **右下角显示红色 `未连接本地服务`**：确认反重力已启动且在反重力 **Plugins / Customizations** 中启用了 `Gemini Web Pro Bridge` 插件，并确认系统命令行能直接运行 `node -v`。
-- **反重力提示 `workerOnline: false`**：确认 Chrome 已打开 `https://gemini.google.com/` 且扩展未被暂停（点击右下角胶囊可切换），必要时按 `F5` 刷新页面。
-- **后续更新插件**：在插件目录下执行 `git pull`，如扩展代码有变更，在 `chrome://extensions/` 点击该扩展的刷新按钮即可。
+### 3. 日常控制与排查
+- **随时暂停**：点击 Gemini 页面右下角的 `Gemini Bridge · 在线` 胶囊即可暂停/恢复接单。
+- **显示 `未连接本地服务`**：确认反重力已启动、插件已启用且系统能运行 `node -v`。
+- **提示 `workerOnline: false`**：确认 Chrome 已打开 `https://gemini.google.com/` 且未暂停，必要时按 `F5` 刷新页面。
+- **后续更新**：在插件目录执行 `git pull`，如扩展代码有更新，在 `chrome://extensions/` 点刷新即可。
