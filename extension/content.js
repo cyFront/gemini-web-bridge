@@ -54,6 +54,7 @@
     pill.title = '点击切换暂停 / 恢复本地桥接';
     pill.addEventListener('click', () => {
       paused = !paused;
+      sendBg({ type: 'BRIDGE_SET_PAUSED', paused });
       updatePill(paused ? '已暂停' : (busy ? '执行中...' : '在线'), paused ? '#94a3b8' : '#22c55e');
     });
     document.body.appendChild(pill);
@@ -61,6 +62,7 @@
   }
 
   function updatePill(text, color) {
+    if (statusText === text) return;
     statusText = text;
     const pill = ensurePill();
     pill.textContent = '';
@@ -216,6 +218,7 @@
   }
 
   async function runTask(task) {
+    if (busy) return;
     busy = true;
     updatePill('执行中...', '#f59e0b');
 
@@ -340,27 +343,21 @@
     }
   }
 
-  async function pollLoop() {
-    ensurePill();
-    while (true) {
+  chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+    if (!message || !message.type) return;
+    if (message.type === 'BRIDGE_STATUS') {
       if (!paused && !busy) {
-        const res = await sendBg({ type: 'BRIDGE_POLL' });
-        if (res && res.ok && res.data && res.data.ok) {
-          if (res.data.task) {
-            await runTask(res.data.task);
-          } else if (res.data.cooldownLeftMs && res.data.cooldownLeftMs > 0) {
-            const sec = Math.ceil(res.data.cooldownLeftMs / 1000);
-            updatePill('冷却 ' + sec + 's', '#38bdf8');
-          } else if (statusText !== '在线') {
-            updatePill('在线', '#22c55e');
-          }
-        } else if (statusText !== '未连接本地服务') {
-          updatePill('未连接本地服务', '#ef4444');
-        }
+        updatePill(message.text, message.color);
       }
-      await sleep(1800);
+      sendResponse({ ok: true });
+      return;
     }
-  }
+    if (message.type === 'RUN_TASK' && message.task) {
+      sendResponse({ ok: true, accepted: true });
+      runTask(message.task);
+    }
+  });
 
-  pollLoop();
+  ensurePill();
+  sendBg({ type: 'BRIDGE_POLL' });
 })();

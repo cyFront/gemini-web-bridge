@@ -260,7 +260,15 @@ const httpServer = http.createServer(async (req, res) => {
 });
 
 httpServer.on('error', (err) => {
+  const code = err && err.code ? err.code : '';
   console.error('[gemini-web-bridge] HTTP server error:', err && err.message ? err.message : String(err));
+  if (code === 'EADDRINUSE' && !shuttingDown) {
+    setTimeout(() => {
+      if (!shuttingDown && !httpServer.listening) {
+        httpServer.listen(PORT, HOST);
+      }
+    }, 2000);
+  }
 });
 
 httpServer.listen(PORT, HOST, () => {

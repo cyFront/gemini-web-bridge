@@ -1,10 +1,12 @@
 {
   "manifest_version": 3,
   "name": "Gemini Local Bridge (Single-Site)",
-  "version": "1.1.0",
-  "description": "Low-frequency single-site local bridge connecting https://gemini.google.com/ to 127.0.0.1:18923 with automatic UI design image saving.",
+  "version": "1.2.0",
+  "description": "Low-frequency single-site local bridge connecting https://gemini.google.com/ (including background tabs) to 127.0.0.1:18923.",
   "permissions": [
-    "storage"
+    "storage",
+    "tabs",
+    "alarms"
   ],
   "host_permissions": [
     "http://127.0.0.1:18923/*",
