@@ -1,0 +1,7 @@
+tasks/
+results/
+server/tasks/
+server/results/
+*.log
+.DS_Store
+Thumbs.db

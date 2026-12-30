@@ -1,0 +1,11 @@
+{
+  "name": "gemini-web-bridge",
+  "displayName": "Gemini Web Pro Bridge",
+  "version": "1.1.0",
+  "description": "Portable single-site local bridge that dispatches UI design mockups, visual direction, and heavy analysis to your logged-in Chrome Gemini Web (Google AI Pro) and saves Markdown and PNG design images to disk.",
+  "suggestedPrompts": [
+    "检查网页端 Gemini Pro 桥接状态",
+    "用网页端 Gemini 帮我设计一个极简深色仪表盘 UI 方案",
+    "用网页端 Gemini 画一张现代 SaaS 落地页首屏设计图并落盘"
+  ]
+}
